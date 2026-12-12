@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Skill Connect</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.12/cropper.min.css" rel="stylesheet"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.12/cropper.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-gray-100 font-sans">
+  <header class="bg-black text-white p-4 flex justify-start items-center">
+    <h1 class="text-2xl font-bold font-dancing-script">Skill Connect</h1>
+  </header>
+  <main class="p-4 mb-24" id="main-content">
+    <!-- Accepted Connections -->
+    <div id="connections-container" class="bg-white p-6 rounded-lg shadow-md mb-6">
+      <h2 class="text-xl font-semibold mb-4">Accepted Connections</h2>
+      <div id="connections-list"></div>
+    </div>
+    <!-- Connection Requests -->
+    <h2 class="text-xl font-bold mb-4">Connection Requests</h2>
+    <div class="w-full bg-white p-8 rounded-lg shadow-md" id="no-requests">
+      <p class="text-gray-500 text-lg text-center">No connection requests</p>
+    </div>
+    <div class="w-full bg-white p-8 rounded-lg shadow-md hidden" id="requests"></div>
+  </main>
+  <footer class="fixed bottom-0 left-0 right-0 bg-black text-white shadow-md p-4 flex justify-around">
+    <a class="footer-button home-button" href="#">
+      <i class="fas fa-home text-xl"></i>
+    </a>
+    <a class="footer-button profile-button" id="profile-button" href="#">
+      <i class="fas fa-user text-xl"></i>
+    </a>
+    <a class="footer-button logout-button" id="logout-button" href="#">
+      <i class="fas fa-sign-out-alt text-xl"></i>
+    </a>
+  </footer>
+  <div class="fixed inset-0 bg-gray-800 bg-opacity-75 flex items-center justify-center hidden" id="profile-modal">
+    <div class="bg-white w-full h-full overflow-hidden relative">
+      <div class="bg-black text-white p-4 flex justify-start items-center">
+        <h2 class="text-2xl font-bold font-dancing-script">Skill Connect</h2>
+      </div>
+      <div class="p-8 flex flex-col items-center overflow-auto h-full pb-32">
+        <img alt="User profile picture" class="profile-image mb-4" height="150" id="profile-image" src="https://placehold.co/150x150" width="150"/>
+        <div id="cropper-container" class="mb-4">
+          <img id="cropper-image" alt="Image to crop" />
+          <button id="crop-button" class="hidden bg-black text-white px-4 py-2 rounded-lg mt-2 w-auto min-w-[100px]">Crop</button>
+        </div>
+        <input class="hidden mb-4" id="profile-image-input" type="file" accept="image/*"/>
+        <button class="hidden bg-black text-white px-4 py-2 rounded-lg mb-4 z-10 w-auto whitespace-nowrap" id="choose-file-button">Choose File</button>
+        <div class="w-full">
+          <div class="mb-4">
+            <label class="block text-gray-700" for="profile-name">Name</label>
+            <input class="w-full p-2 border border-gray-300 rounded-lg profile-field" disabled="" id="profile-name" type="text"/>
+          </div>
+          <div class="mb-4">
+            <label class="block text-gray-700" for="profile-email">Email</label>
+            <input class="w-full p-2 border border-gray-300 rounded-lg profile-field" disabled="" id="profile-email" type="email"/>
+          </div>
+          <div class="mb-4">
+            <label class="block text-gray-700" for="profile-aadhar">Aadhar Number</label>
+            <input class="w-full p-2 border border-gray-300 rounded-lg profile-field" disabled="" id="profile-aadhar" type="text"/>
+          </div>
+          <div class="mb-4">
+            <label class="block text-gray-700" for="profile-phone">Phone</label>
+            <input class="w-full p-2 border border-gray-300 rounded-lg profile-field" disabled="" id="profile-phone" type="text"/>
+          </div>
+          <div class="mb-4">
+            <label class="block text-gray-700" for="profile-address">Address</label>
+            <textarea class="w-full p-2 border border-gray-300 rounded-lg profile-field" disabled="" id="profile-address"></textarea>
+          </div>
+          <div class="mb-4">
+            <label class="block text-gray-700" for="profile-work">Work</label>
+            <input class="w-full p-2 border border-gray-300 rounded-lg profile-field" disabled="" id="profile-work" type="text"/>
+          </div>
+          <div class="mb-4 relative">
+            <label class="block text-gray-700" for="profile-passcode">Passcode</label>
+            <input class="w-full p-2 border border-gray-300 rounded-lg profile-field" disabled="" id="profile-passcode" type="password"/>
+            <button id="toggle-passcode" class="absolute right-3 top-10 text-gray-400 hidden"><i class="fas fa-eye"></i></button>
+          </div>
+          <div class="flex justify-center">
+            <button class="w-auto min-w-[100px] bg-black text-white px-4 py-2 rounded-lg mb-4 z-10" id="edit-button">Edit</button>
+            <button class="w-auto min-w-[100px] bg-black text-white px-4 py-2 rounded-lg mb-4 z-10 hidden" id="save-button">Save</button>
+          </div>
+        </div>
+      </div>
+      <footer class="fixed bottom-0 left-0 right-0 bg-black text-white shadow-md p-4 flex justify-around z-20">
+        <a class="footer-button home-button" href="#">
+          <i class="fas fa-home text-xl"></i>
+        </a>
+        <a class="footer-button profile-button" id="profile-button-footer" href="#">
+          <i class="fas fa-user text-xl"></i>
+        </a>
+        <a class="footer-button logout-button" id="logout-button-footer" href="#">
+          <i class="fas fa-sign-out-alt text-xl"></i>
+        </a>
+      </footer>
+    </div>
+  </div>
+  <div class="fixed inset-0 bg-gray-800 bg-opacity-50 flex items-center justify-center hidden z-20" id="account-modal">
+    <div class="bg-white w-full max-w-md rounded-lg shadow-lg p-6 border border-gray-300">
+      <h2 class="text-2xl font-bold font-dancing-script mb-4 text-center">Account Options</h2>
+      <button class="w-full bg-black text-white p-2 rounded-lg mb-4" id="logout-confirm-button">Logout</button>
+      <button class="w-full bg-white text-black border border-black p-2 rounded-lg mb-4" id="delete-account-button">Delete Account</button>
+      <button class="w-full bg-gray-300 text-black p-2 rounded-lg" id="cancel-button">Cancel</button>
+    </div>
+  </div>
+  <div class="fixed inset-0 bg-gray-800 bg-opacity-75 flex items-center justify-center hidden" id="delete-confirm-modal">
+    <div class="bg-white w-full max-w-md rounded-lg shadow-md p-6">
+      <h2 class="text-2xl font-bold font-dancing-script mb-4 text-center">Are you sure you want to delete your account?</h2>
+      <div class="flex justify-between">
+        <button class="w-1/2 bg-black text-white p-2 rounded-lg mr-2" id="delete-confirm-final-button">Delete</button>
+        <button class="w-1/2 bg-gray-300 text-black p-2 rounded-lg ml-2" id="delete-cancel-button">Cancel</button>
+      </div>
+    </div>
+  </div>
+<script src="script.js"></script>
+</body>
+</html>

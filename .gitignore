@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+!.env.example
+backend/sessions/
+sessions/
+.DS_Store
+Thumbs.db
+npm-debug.log*
